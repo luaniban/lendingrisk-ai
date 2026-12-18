@@ -148,6 +148,13 @@ Com a `.venv` preparada e `models/modelo_risco.joblib` gerado, execute da raiz:
 .\iniciar.ps1
 ```
 
+Se os dados locais estiverem em `data/dataset/` (em vez de `data/lending_club/`),
+use esse caminho no treinamento. Os arquivos não precisam ser movidos:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.training --data "data/dataset/accepted_2007_to_2018Q4.csv" --report-dir .venv/relatorios-windows
+```
+
 Se a política do PowerShell bloquear scripts, execute os comandos diretamente:
 
 ```powershell

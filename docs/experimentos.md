@@ -443,3 +443,39 @@ Não é vazamento de dados (as duas informações existem na concessão), e sim 
 decisão de escopo. O experimento "com e sem `grade`" não foi executado. Fica como
 opcional em `PENDENCIAS.md`.
 
+## 6. Reprodução local no Windows — 29/11/2026
+
+O ambiente local estava sem `.venv`, modelo treinado e Ollama. Foi preparado com
+Python 3.12.16 gerenciado pelo uv e as versões de `requirements-lock.txt`, sem
+substituir o Python global 3.14. Comandos executados na raiz:
+
+```powershell
+python -m uv venv --python 3.12 .venv
+python -m uv pip install --python .venv/Scripts/python.exe -r requirements-lock.txt
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+$env:LENDINGRISK_REPORT_DIR = "$PWD/.venv/relatorios-windows"
+.\.venv\Scripts\python.exe -m src.audit --data data/dataset/accepted_2007_to_2018Q4.csv
+.\.venv\Scripts\python.exe -m src.training --data data/dataset/accepted_2007_to_2018Q4.csv --report-dir .venv/relatorios-windows
+```
+
+- **84 testes aprovados**, incluindo integração do treino e interface com fixtures
+  sintéticas identificadas; compilação de `app.py`, `src/` e `tests/` sem erros.
+- Dataset **real** local: `data/dataset/accepted_2007_to_2018Q4.csv`, 1.675.133.810
+  bytes, SHA-256 `3eae03c28fd9d2e8a076ebeb73507e8d4d0f44d90500decdb0936e0933d1f36a`.
+- Auditoria completa e treino com todos os 673.553 registros elegíveis:
+  470.714 no treino, 95.405 na validação e 107.434 no teste.
+- Três classificadores treinados; seleção por AP da validação e limiar por F2.
+  XGBoost selecionado, limiar 0,09, AP de teste aproximadamente 0,2416.
+  Trata-se de reprodução local; os relatórios oficiais anteriores foram preservados.
+- Modelo em `models/modelo_risco.joblib`; métricas, CSVs, auditoria e gráficos locais
+  em `.venv/relatorios-windows/`. `iniciar.ps1` seleciona esses relatórios.
+- Ollama 0.40.19 instalado com `llama3.2:3b`. Teste da interface via AppTest, sem
+  mocks: submissão do formulário, navegação pelas três páginas e explicação real.
+  O perfil hipotético padrão recebeu 10,7% e a explicação levou 3,2 s, em uma
+  tentativa, sem avisos do verificador. A probabilidade foi preservada após a LLM.
+- Evidências locais em `.venv/testes-windows.log`, `.venv/auditoria-windows.log`,
+  `.venv/treino-windows.log` e `.venv/verificacao-app-real.{log,json}`.
+
+Para abrir novamente: `powershell -ExecutionPolicy Bypass -File .\iniciar.ps1`.
+Esse ajuste de política vale somente para o processo iniciado.
+
